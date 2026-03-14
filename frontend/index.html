@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Smart Idea</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+body{
+font-family:'Poppins',sans-serif;
+background:#0f172a;
+color:white;
+padding:40px;
+}
+
+/* container */
+
+.container{
+max-width:1000px;
+margin:auto;
+background:#111827;
+padding:40px;
+border-radius:16px;
+border:1px solid #1f2937;
+box-shadow:0 20px 60px rgba(0,0,0,0.6);
+}
+
+/* title */
+
+h1{
+text-align:center;
+margin-bottom:35px;
+font-size:32px;
+color:#a78bfa;
+}
+
+/* input */
+
+.input-area{
+display:flex;
+justify-content:center;
+gap:10px;
+margin-bottom:30px;
+}
+
+input{
+width:60%;
+padding:14px;
+border-radius:10px;
+border:1px solid #374151;
+background:#020617;
+color:white;
+font-size:15px;
+outline:none;
+}
+
+button{
+padding:14px 24px;
+border-radius:10px;
+border:none;
+font-weight:600;
+background:#6366f1;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#4f46e5;
+}
+
+/* loading */
+
+.loading{
+text-align:center;
+display:none;
+margin-bottom:20px;
+color:#9ca3af;
+}
+
+/* tabs */
+
+.tabs{
+display:flex;
+gap:10px;
+margin-bottom:15px;
+flex-wrap:wrap;
+display:none;
+}
+
+.tab{
+padding:10px 18px;
+background:#020617;
+border:1px solid #1f2937;
+border-radius:8px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.tab:hover{
+background:#1f2937;
+}
+
+.tab.active{
+background:#6366f1;
+}
+
+/* panel */
+
+.panel{
+background:#020617;
+border:1px solid #1f2937;
+border-radius:10px;
+padding:20px;
+min-height:300px;
+line-height:1.7;
+display:none;
+}
+
+/* code block */
+
+.code{
+background:black;
+color:#00ff9c;
+padding:15px;
+border-radius:8px;
+font-family:monospace;
+white-space:pre-wrap;
+overflow:auto;
+max-height:450px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Smart Idea</h1>
+
+<div class="input-area">
+<input id="idea" placeholder="Enter your startup idea...">
+<button onclick="generate()">Generate</button>
+</div>
+
+<div class="loading" id="loading">
+Generating AI blueprint...
+</div>
+
+<div class="tabs" id="tabs">
+<div class="tab active" onclick="showTab('concept',event)">Concept</div>
+<div class="tab" onclick="showTab('features',event)">Features</div>
+<div class="tab" onclick="showTab('ui',event)">UI Screens</div>
+<div class="tab" onclick="showTab('architecture',event)">Architecture</div>
+<div class="tab" onclick="showTab('code',event)">Starter Code</div>
+</div>
+
+<div class="panel" id="panel"></div>
+
+</div>
+
+<script>
+
+let aiData = {}
+
+
+
+function clean(text){
+if(!text) return ""
+
+text = text.replace(/\*\*/g,"")
+
+
+
+text = text
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+
+return text
+}
+
+function format(text){
+return clean(text).replace(/\n/g,"<br>")
+}
+
+function showTab(tab,event){
+
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"))
+event.target.classList.add("active")
+
+let panel = document.getElementById("panel")
+
+if(tab=="concept"){
+panel.innerHTML = format(aiData.concept)
+}
+
+if(tab=="features"){
+panel.innerHTML = format(aiData.features)
+}
+
+if(tab=="ui"){
+panel.innerHTML = format(aiData.ui_screens)
+}
+
+if(tab=="architecture"){
+panel.innerHTML = format(aiData.architecture)
+}
+
+if(tab=="code"){
+panel.innerHTML = `<div class="code">${clean(aiData.starter_code)}</div>`
+}
+
+}
+
+async function generate(){
+
+let idea = document.getElementById("idea").value
+let loading = document.getElementById("loading")
+let panel = document.getElementById("panel")
+
+panel.innerHTML=""
+loading.style.display="block"
+
+let response = await fetch("http://127.0.0.1:8000/generate",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({idea:idea})
+})
+
+aiData = await response.json()
+
+loading.style.display="none"
+
+
+
+document.getElementById("tabs").style.display="flex"
+panel.style.display="block"
+
+
+
+panel.innerHTML = format(aiData.concept)
+
+}
+
+</script>
+
+</body>
+</html>

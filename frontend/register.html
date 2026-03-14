@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Register</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+font-family:'Poppins',sans-serif;
+background:#0f172a;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.container{
+width:380px;
+padding:40px;
+background:#111827;
+border-radius:14px;
+border:1px solid #1f2937;
+box-shadow:0 20px 60px rgba(0,0,0,0.6);
+text-align:center;
+}
+
+h1{
+margin-bottom:25px;
+color:#a78bfa;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border-radius:8px;
+border:1px solid #374151;
+background:#020617;
+color:white;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#6366f1;
+border:none;
+border-radius:8px;
+color:white;
+font-weight:600;
+cursor:pointer;
+}
+
+button:hover{
+background:#4f46e5;
+}
+
+.link{
+margin-top:15px;
+color:#9ca3af;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Create Account</h1>
+
+<input id="username" placeholder="Username">
+
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="register()">Register</button>
+
+<div class="link" onclick="goLogin()">Already have an account? Login</div>
+
+</div>
+
+<script>
+
+async function register(){
+
+let username = document.getElementById("username").value
+let password = document.getElementById("password").value
+
+let response = await fetch("http://127.0.0.1:8000/register",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({username,password})
+})
+
+let data = await response.json()
+
+alert(data.message)
+
+window.location.href="login.html"
+
+}
+
+function goLogin(){
+window.location.href="login.html"
+}
+
+</script>
+
+</body>
+</html>
